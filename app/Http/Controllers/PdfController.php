@@ -131,7 +131,9 @@ class PdfController extends Controller
         $pdf = Pdf::loadView('pdf.spt', compact('spt'))
             ->setPaper([0, 0, 609.449, 935.433], 'portrait');
 
-        return $pdf->stream('SPT-'.$spt->nomor_spt.'.pdf');
+        $filename = str_replace(['/', '\\'], '-', 'SPT-'.$spt->nomor_spt.'.pdf');
+
+        return $pdf->stream($filename);
     }
 
     public function cetakSppd(Sppd $sppd)
@@ -141,7 +143,9 @@ class PdfController extends Controller
         $pdf = Pdf::loadView('pdf.sppd', compact('sppd'))
             ->setPaper([0, 0, 609.449, 935.433], 'portrait');
 
-        return $pdf->stream('SPPD-'.$sppd->nomor_sppd.'.pdf');
+        $filename = str_replace(['/', '\\'], '-', 'SPPD-'.$sppd->nomor_sppd.'.pdf');
+
+        return $pdf->stream($filename);
     }
 
     public function cetakKuitansi(Sppd $sppd)
@@ -156,6 +160,8 @@ class PdfController extends Controller
         $pdf = Pdf::loadView('pdf.kuitansi', compact('sppd', 'terbilang'))
             ->setPaper([0, 0, 609.449, 935.433], 'portrait');
 
-        return $pdf->stream('Kuitansi-SPPD-'.$sppd->nomor_sppd.'.pdf');
+        $filename = str_replace(['/', '\\'], '-', 'Kuitansi-SPPD-'.$sppd->nomor_sppd.'.pdf');
+
+        return $pdf->stream($filename);
     }
 }

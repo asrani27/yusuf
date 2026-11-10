@@ -287,3 +287,32 @@ test('cetak rekap verifikasi streams pdf and supports html format', function () 
     $htmlResponse->assertSee('Bulan Oktober');
     $htmlResponse->assertSee('Tahun 2026');
 });
+
+test('cetak sppd and kuitansi stream pdf when nomor_sppd contains slashes', function () {
+    $sppd = Sppd::create([
+        'nomor_sppd' => '090/SPPD/003/DISKOMINFO\\2026',
+        'spt_id' => $this->spt->id,
+        'pegawai_id' => $this->pegawai->id,
+        'tingkat_biaya' => 'Tingkat C',
+        'alat_angkut' => 'Mobil Dinas',
+        'tempat_berangkat' => 'Kuala Kapuas',
+        'tempat_tujuan' => 'Banjarmasin',
+        'tanggal_berangkat' => '2026-10-10',
+        'tanggal_kembali' => '2026-10-12',
+        'lama_hari' => 3,
+        'pembebanan_anggaran' => 'APBD',
+        'status_sppd' => 'diverifikasi',
+    ]);
+
+    $sppdResponse = $this->actingAs($this->admin)->get(route('cetak.sppd', $sppd));
+    $sppdResponse->assertStatus(200);
+    $sppdResponse->assertHeader('content-type', 'application/pdf');
+    expect($sppdResponse->headers->get('content-disposition'))
+        ->toContain('SPPD-090-SPPD-003-DISKOMINFO-2026.pdf');
+
+    $kuitansiResponse = $this->actingAs($this->admin)->get(route('cetak.kuitansi', $sppd));
+    $kuitansiResponse->assertStatus(200);
+    $kuitansiResponse->assertHeader('content-type', 'application/pdf');
+    expect($kuitansiResponse->headers->get('content-disposition'))
+        ->toContain('Kuitansi-SPPD-090-SPPD-003-DISKOMINFO-2026.pdf');
+});

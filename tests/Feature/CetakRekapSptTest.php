@@ -183,3 +183,24 @@ test('cetak rekap spt requires authentication', function () {
 
     $response->assertRedirect(route('login'));
 });
+
+test('cetak spt streams pdf when nomor_spt contains slashes', function () {
+    $spt = Spt::create([
+        'nomor_spt' => '800/SPT/003/DISKOMINFO\\2026',
+        'pejabat_id' => $this->pejabat->id,
+        'tujuan_id' => $this->tujuan->id,
+        'maksud_perjalanan' => 'Koordinasi jaringan internet',
+        'tanggal_berangkat' => '2026-11-01',
+        'tanggal_kembali' => '2026-11-03',
+        'lama_hari' => 3,
+        'transportasi' => 'Darat',
+        'status_spt' => 'disetujui',
+    ]);
+
+    $response = $this->actingAs($this->user)->get(route('cetak.spt', $spt));
+
+    $response->assertStatus(200);
+    $response->assertHeader('content-type', 'application/pdf');
+    expect($response->headers->get('content-disposition'))
+        ->toContain('SPT-800-SPT-003-DISKOMINFO-2026.pdf');
+});
