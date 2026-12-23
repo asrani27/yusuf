@@ -78,7 +78,7 @@
             <tr><th>No</th><th>Uraian</th><th>Jumlah (Rp)</th></tr>
         </thead>
         <tbody>
-            <tr><td style="text-align:center;">1</td><td>Uang Harian</td><td class="right">{{ number_format($sppd->anggaran->uang_harian, 0, ',', '.') }}</td></tr>
+            <tr><td style="text-align:center;">1</td><td>Uang Harian ({{ $sppd->lama_hari }} hari)</td><td class="right">{{ number_format($sppd->anggaran->uang_harian, 0, ',', '.') }}</td></tr>
             <tr><td style="text-align:center;">2</td><td>Biaya Transportasi</td><td class="right">{{ number_format($sppd->anggaran->biaya_transportasi, 0, ',', '.') }}</td></tr>
             <tr><td style="text-align:center;">3</td><td>Biaya Penginapan</td><td class="right">{{ number_format($sppd->anggaran->biaya_penginapan, 0, ',', '.') }}</td></tr>
             <tr><td style="text-align:center;">4</td><td>Biaya Taksi / Transport Lokal</td><td class="right">{{ number_format($sppd->anggaran->biaya_taksi, 0, ',', '.') }}</td></tr>

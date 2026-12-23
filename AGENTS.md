@@ -148,3 +148,39 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - After the feature tests pass, ask the user to run the complete suite with `php artisan test --compact`.
 
 </laravel-boost-guidelines>
+
+<!-- Manual project reminder — keep this section when refreshing the Boost guidelines (last verified 2026-12-23). -->
+
+# Project Reminder — SI SPT & SPPD DISKOMINFOSANTIK Kab. Kapuas
+
+## What this app is
+
+Internal government web app (not public) for DISKOMINFOSANTIK Kabupaten Kapuas. It manages employee travel administration: SPT → SPPD per employee → one-to-one budget → verification → PDF output. Stack: Laravel 13 / PHP 8.3 / MySQL database `yusuf`; Blade + Tailwind 4 + Vite; jQuery + Select2 (CDN); DomPDF; Pest.
+
+Roles from `role` middleware in `routes/web.php`:
+
+- `admin` — everything (users, pegawai, tujuan-tugas, SPT, SPPD/budget, verification)
+- `pejabat` — SPT (including status update) + SPPD/budget
+- `pegawai` — SPPD/budget only
+- `verifikator` — verification only
+
+All authenticated users can access the dashboard and all print routes.
+
+Core flow and statuses:
+
+- SPT: `draft` → `diajukan` → `disetujui`/`ditolak`; has pejabat penandatangan, tujuan, and pengikut with `peran_tugas`.
+- SPPD: starts `draft`; created for one pegawai from an SPT; hasOne anggaran (six cost components plus computed `total_biaya`) and hasMany verifikasi.
+- `ajukanVerifikasi` (requires anggaran) → `menunggu_verifikasi` → verifikator decision: `disetujui` → `diverifikasi`, `perbaikan` → `draft`, `ditolak` → `ditolak`; `diverifikasi` → `selesai`.
+- Key files: `routes/web.php`, `app/Http/Controllers`, `app/Models`, `app/Http/Requests`, `resources/views` (PDF templates in `resources/views/pdf`), `app/Helpers/Terbilang.php`, `database/migrations`.
+
+## Reminders / known gaps (as of the date above)
+
+- Authorization is route-level `role` middleware only; there are no Policies or ownership scoping. A `pegawai` can see/edit/delete any SPPD via a direct request; the UI only hides edit/delete outside draft.
+- Controllers do not enforce status transitions: `verifikasi.store` does not require `menunggu_verifikasi`; `ajukanVerifikasi` and `spt.updateStatus` accept arbitrary starting states; `spt.updateStatus` allows `pejabat` even though approval buttons show for admin only.
+- UI-only constraints: the SPPD form lists approved SPTs, but `SppdRequest` only validates `exists:spt,id`; `lama_hari` is client-computed with no server validation; `pengikut` has no distinct rule.
+- Seeded accounts in `database/seeders/UserSeeder.php` use password `password123`; never use them in production.
+- `tests/Feature/CetakRekapSppdTest.php` has a stale AnggaranSppd fixture (`biaya_transport`, `uang_representasi`, `sewa_kendaraan`); these are silently ignored by `$fillable`.
+- `README.md` is the default Laravel readme; `yusuf.sql` is a local data dump.
+- Tests cover recap filters and PDF output only (last run: 16 passed, 68 assertions).
+
+When changing these areas, add server-side validation/policies and feature tests for the gap.
